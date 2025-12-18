@@ -71,7 +71,19 @@ const setupDatabase = async () => {
                 description TEXT,
                 FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE CASCADE
             );
-
+            -- Events table
+                CREATE TABLE IF NOT EXISTS events (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                title VARCHAR(500) NOT NULL,
+                description TEXT,
+                location VARCHAR(255) NOT NULL,
+                image_url TEXT,
+                date DATE NOT NULL,
+                created_by UUID NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
+            );
             -- Program enrollments
             CREATE TABLE IF NOT EXISTS program_enrollments (
                 id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -148,47 +160,47 @@ CREATE TABLE IF NOT EXISTS certificate_email_logs (
     FOREIGN KEY (certificate_id) REFERENCES event_certificates(id) ON DELETE CASCADE
 );
 
-            -- Subject assignments (professors to subjects)
-            CREATE TABLE IF NOT EXISTS subject_assignments (
-                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-                lecturer_id UUID NOT NULL,
-                subject_id UUID NOT NULL,
-                assigned_date DATE NOT NULL,
-                FOREIGN KEY (lecturer_id) REFERENCES users(id) ON DELETE CASCADE,
-                FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
-            );
+-- Subject assignments (professors to subjects)
+CREATE TABLE IF NOT EXISTS subject_assignments (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    lecturer_id UUID NOT NULL,
+    subject_id UUID NOT NULL,
+    assigned_date DATE NOT NULL,
+    FOREIGN KEY (lecturer_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
+);
 
-            -- Lectures table
-            CREATE TABLE IF NOT EXISTS lectures (
-                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-                subject_id UUID NOT NULL,
-                lecturer_id UUID NOT NULL,
-                title VARCHAR(255) NOT NULL,
-                description TEXT,
-                scheduled_date DATE NOT NULL,
-                start_time TIME NOT NULL,
-                end_time TIME NOT NULL,
-                room VARCHAR(100),
-                status VARCHAR(20) CHECK (status IN ('scheduled', 'ongoing', 'completed', 'cancelled')) DEFAULT 'scheduled',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
-                FOREIGN KEY (lecturer_id) REFERENCES users(id) ON DELETE CASCADE
-            );
+-- Lectures table
+CREATE TABLE IF NOT EXISTS lectures (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    subject_id UUID NOT NULL,
+    lecturer_id UUID NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    scheduled_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    room VARCHAR(100),
+    status VARCHAR(20) CHECK (status IN ('scheduled', 'ongoing', 'completed', 'cancelled')) DEFAULT 'scheduled',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+    FOREIGN KEY (lecturer_id) REFERENCES users(id) ON DELETE CASCADE
+);
 
-            -- Attendance table
-            CREATE TABLE IF NOT EXISTS attendance (
-                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-                lecture_id UUID NOT NULL,
-                student_id UUID NOT NULL,
-                status VARCHAR(20) CHECK (status IN ('present', 'absent', 'late', 'excused')) NOT NULL,
-                marked_by UUID NOT NULL,
-                marked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                notes TEXT,
-                FOREIGN KEY (lecture_id) REFERENCES lectures(id) ON DELETE CASCADE,
-                FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
-                FOREIGN KEY (marked_by) REFERENCES users(id) ON DELETE CASCADE,
-                UNIQUE (lecture_id, student_id)
-            );
+-- Attendance table
+CREATE TABLE IF NOT EXISTS attendance (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    lecture_id UUID NOT NULL,
+    student_id UUID NOT NULL,
+    status VARCHAR(20) CHECK (status IN ('present', 'absent', 'late', 'excused')) NOT NULL,
+    marked_by UUID NOT NULL,
+    marked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    FOREIGN KEY (lecture_id) REFERENCES lectures(id) ON DELETE CASCADE,
+    FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (marked_by) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (lecture_id, student_id)
+);
 
              CREATE TABLE IF NOT EXISTS announcements (
         id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -217,19 +229,7 @@ CREATE TABLE IF NOT EXISTS campus_news (
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Events table
-CREATE TABLE IF NOT EXISTS events (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    title VARCHAR(500) NOT NULL,
-    description TEXT,
-    location VARCHAR(255) NOT NULL,
-    image_url TEXT,
-    date DATE NOT NULL,
-    created_by UUID NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
-);
+
 
 CREATE TABLE IF NOT EXISTS event_registrations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
